@@ -1,0 +1,22 @@
+{
+  "name": "frosting-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "裱花花边与螺旋淋面程序化纹理生成系统 (TypeScript + Web Components + Babylon.js)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:geom": "tsx tools/geometry-check.ts"
+  },
+  "dependencies": {
+    "@babylonjs/core": "^8.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}
