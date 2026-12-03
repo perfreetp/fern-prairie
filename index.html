@@ -1,0 +1,236 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投喂车后台通道避让演示</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%9A%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0d1219; --panel:#17202c; --panel-2:#1f2b3a; --line:#2c3b4f;
+    --fg:#e9f0f8; --muted:#93a5ba; --accent:#ff9f1c; --good:#3ddc97;
+    --warn:#ffd166; --bad:#ff5a5f; --cyan:#2ec4b6; --map-ink:#2b2618;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+    background:var(--bg); color:var(--fg); overflow:hidden; -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    display:grid; grid-template-columns:minmax(0,1fr) 376px;
+    height:100dvh; width:100%;
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px)
+            env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  }
+  /* ---------- 舞台 ---------- */
+  #stage-wrap{position:relative; min-width:0; min-height:0; overflow:hidden; background:#101722;}
+  #stage{position:absolute; inset:0;}
+  #stage canvas{display:block; touch-action:none;}
+  .hud-top{position:absolute; top:14px; left:14px; display:flex; gap:8px; flex-wrap:wrap; pointer-events:none; z-index:5;}
+  .hud-pill{
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(13,18,25,.72); border:1px solid rgba(255,255,255,.12);
+    backdrop-filter:blur(8px); border-radius:999px; padding:7px 14px;
+    font-size:13px; font-weight:600; letter-spacing:.02em; color:#eef4fb;
+    box-shadow:0 4px 18px rgba(0,0,0,.25);
+  }
+  .hud-pill .dot{width:9px;height:9px;border-radius:50%;background:var(--good); box-shadow:0 0 0 4px rgba(61,220,151,.18); animation:pulse 1.6s infinite;}
+  .hud-pill.paused .dot{background:var(--warn); box-shadow:0 0 0 4px rgba(255,209,102,.18); animation:none;}
+  .hud-pill.drag .dot{background:var(--cyan); box-shadow:0 0 0 4px rgba(46,196,182,.2); animation:none;}
+  .hud-pill.done .dot{background:var(--accent); box-shadow:0 0 0 4px rgba(255,159,28,.2); animation:none;}
+  .hud-title{font-weight:700; color:#ffe3b3;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .zoom-ctl{position:absolute; right:14px; bottom:14px; display:flex; flex-direction:column; gap:6px; z-index:5;}
+  .zoom-ctl button{
+    width:42px; height:42px; border-radius:12px; border:1px solid rgba(255,255,255,.14);
+    background:rgba(13,18,25,.72); color:#eef4fb; font-size:19px; line-height:1; cursor:pointer;
+    backdrop-filter:blur(8px); transition:background .15s, transform .1s;
+  }
+  .zoom-ctl button:hover{background:rgba(46,196,182,.35);}
+  .zoom-ctl button:active{transform:scale(.94);}
+  .hint-bar{
+    position:absolute; left:14px; bottom:14px; z-index:5; pointer-events:none;
+    background:rgba(13,18,25,.66); border:1px solid rgba(255,255,255,.1);
+    color:#cdd9e8; font-size:12.5px; padding:8px 14px; border-radius:999px; backdrop-filter:blur(8px);
+    max-width:calc(100% - 80px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  #fatal{position:absolute; inset:0; display:none; place-items:center; text-align:center; padding:40px; color:#ffb4b4; font-size:15px; z-index:20; background:#101722;}
+  /* ---------- 侧栏 ---------- */
+  #sidebar{
+    overflow-y:auto; overflow-x:hidden; padding:16px 16px 22px;
+    display:flex; flex-direction:column; gap:12px;
+    background:linear-gradient(180deg,#18222f 0%,#121923 100%);
+    border-left:1px solid var(--line);
+    scrollbar-width:thin; scrollbar-color:#3a4c63 transparent;
+  }
+  #sidebar::-webkit-scrollbar{width:8px;}
+  #sidebar::-webkit-scrollbar-thumb{background:#33445c; border-radius:8px;}
+  .side-head h1{margin:0; font-size:19px; letter-spacing:.02em;}
+  .side-head p{margin:5px 0 0; font-size:12.5px; color:var(--muted); line-height:1.5;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:13px 14px;}
+  .card h2{margin:0 0 10px; font-size:13px; font-weight:700; color:#bcd0e6; letter-spacing:.08em; text-transform:uppercase;}
+  .readings{display:grid; grid-template-columns:1fr 1fr; gap:12px 14px;}
+  .readout{min-width:0;}
+  .readout label{display:block; font-size:11.5px; color:var(--muted); margin-bottom:3px; white-space:nowrap;}
+  .value{font-size:30px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; color:#fff;}
+  .value.small{font-size:21px;}
+  .value em{font-style:normal; font-size:12.5px; font-weight:600; color:var(--muted); margin-left:4px;}
+  .value.mono{font-family:Consolas,"Cascadia Mono",monospace; font-size:19px; padding-top:3px;}
+  #gapVal.good{color:var(--good);} #gapVal.warn{color:var(--warn);} #gapVal.bad{color:var(--bad);}
+  .bar{height:6px; border-radius:6px; background:#263449; margin-top:7px; overflow:hidden;}
+  .bar i{display:block; height:100%; width:0%; border-radius:6px; background:linear-gradient(90deg,#2ec4b6,#ffd166,#ff5a5f); transition:width .12s linear;}
+  .sub{font-size:11.5px; color:var(--muted); margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .row2{grid-column:span 1;}
+  .controls{display:flex; flex-wrap:wrap; align-items:center; gap:8px;}
+  .btn{
+    appearance:none; border:1px solid var(--line); background:var(--panel-2); color:var(--fg);
+    font-size:13.5px; font-weight:700; padding:9px 14px; border-radius:10px; cursor:pointer;
+    transition:background .15s, transform .08s, border-color .15s; font-family:inherit;
+  }
+  .btn:hover{border-color:#4a6180; background:#27374c;}
+  .btn:active{transform:scale(.97);}
+  .btn.primary{background:linear-gradient(180deg,#ffb03a,#f08a1d); border-color:#d97706; color:#241503; min-width:132px;}
+  .btn.primary:hover{background:linear-gradient(180deg,#ffbd55,#f59a2e);}
+  .mul{display:flex; border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .mul button{appearance:none; border:0; background:var(--panel-2); color:var(--muted); font-size:12.5px; font-weight:700; padding:9px 10px; cursor:pointer; font-family:inherit;}
+  .mul button.active{background:#2ec4b6; color:#06231f;}
+  .chk{display:flex; align-items:center; gap:7px; font-size:12.5px; color:#c6d4e6; cursor:pointer; user-select:none; width:100%; margin-top:2px;}
+  .chk input{accent-color:var(--cyan); width:15px; height:15px; cursor:pointer;}
+  /* 点位列表 */
+  .route-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px;}
+  .route-list li{
+    display:grid; grid-template-columns:26px minmax(0,1fr) auto; align-items:center; gap:9px;
+    padding:7px 9px; border-radius:10px; background:#141d29; border:1px solid transparent;
+    transition:border-color .2s, background .2s;
+  }
+  .route-list li.active{border-color:rgba(255,159,28,.55); background:#241d12;}
+  .route-list li.done{background:#12241d;}
+  .rn{
+    width:24px; height:24px; border-radius:50%; display:grid; place-items:center;
+    font-size:13px; font-weight:800; background:#33445c; color:#dbe7f5;
+  }
+  li.active .rn{background:var(--accent); color:#241503;}
+  li.done .rn{background:var(--good); color:#06231a;}
+  .rm{min-width:0;}
+  .rm b{display:block; font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .rm small{display:block; font-size:11.5px; color:var(--muted); margin-top:1px;}
+  li.done .rm small{color:#7fe6bd;}
+  .rt-meta{font-size:11.5px; color:var(--muted); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  /* 图例 */
+  .legend-grid{display:grid; grid-template-columns:1fr 1fr; gap:7px 10px; font-size:12px; color:#c6d4e6;}
+  .legend-grid span{display:flex; align-items:center; gap:8px; min-width:0;}
+  .sw{width:22px; height:12px; border-radius:3px; flex:none; position:relative; display:inline-block;}
+  .sw-truck{background:#f08a24; border:1.5px solid #00e5ff; border-radius:3px;}
+  .sw-animal{width:14px; height:14px; border-radius:50%; background:#8d8378; border:2px solid #ff5a5f;}
+  .sw-radius{height:0; border-top:2px dashed #e07a5f; border-radius:0; background:none;}
+  .sw-route{height:0; border-top:3px dashed #ff9f1c; background:none;}
+  .sw-trail{height:4px; border-radius:2px; background:#ff7a1a;}
+  .sw-fence{height:5px; background:repeating-linear-gradient(90deg,#7a5c3e 0 8px,#5d442c 8px 11px);}
+  .sw-high{background:#d6c48e; border:1px solid #a08c58;}
+  .sw-low{background:#c7d8bf; border:1px solid #8fb3a6;}
+  /* 日志 */
+  .log-card{display:flex; flex-direction:column; min-height:120px;}
+  .log{max-height:210px; overflow-y:auto; font-size:12px; line-height:1.55; scrollbar-width:thin;}
+  .log .line{padding:4px 8px; border-left:3px solid #33445c; margin-bottom:5px; background:#141d29; border-radius:0 8px 8px 0; color:#c3d0e0;}
+  .log .line .lt{font-family:Consolas,monospace; color:#7f93ab; margin-right:7px; font-size:11px;}
+  .log .line.arrive{border-left-color:var(--good);}
+  .log .line.detour{border-left-color:var(--cyan);}
+  .log .line.slow{border-left-color:var(--warn);}
+  .log .line.warn{border-left-color:var(--bad);}
+  .log .line.info{border-left-color:#5b7699;}
+  /* 窄屏 */
+  @media (max-width:980px){
+    body{overflow:auto;}
+    #app{grid-template-columns:1fr; grid-template-rows:56vh auto; height:auto; min-height:100dvh;}
+    #sidebar{border-left:none; border-top:1px solid var(--line); overflow:visible;}
+    .hint-bar{display:none;}
+    .hud-title{display:none;}
+  }
+</style>
+
+<div id="app">
+  <main id="stage-wrap">
+    <div id="stage"></div>
+    <div id="fatal">PixiJS 初始化失败：请确认 <code>vendor/pixi.min.js</code> 与 <code>vendor/pixi-viewport.umd.js</code> 已随页面加载，并使用支持 WebGL 的现代浏览器。</div>
+    <div class="hud-top">
+      <div class="hud-pill" id="statusPill"><span class="dot"></span><span id="statusText">自动播放中</span></div>
+      <div class="hud-pill hud-title">PixiJS + pixi-viewport · 投喂车后台通道避让演示</div>
+    </div>
+    <div class="zoom-ctl">
+      <button id="zoomIn" title="放大" aria-label="放大">＋</button>
+      <button id="zoomOut" title="缩小" aria-label="缩小">－</button>
+      <button id="zoomFit" title="显示全场地" aria-label="全场地">⛶</button>
+      <button id="zoomGate" title="聚焦通道口（预置挡路动物）" aria-label="聚焦通道口">🎯</button>
+    </div>
+    <div class="hint-bar">滚轮缩放 · 空白处拖动平移 · 按住投喂车拖动可手动引导（同样减速避让）</div>
+  </main>
+
+  <aside id="sidebar">
+    <header class="side-head">
+      <h1>投喂车 · 后台通道演示</h1>
+      <p>场地可缩放平移；地面绘制地形高差、围栏与 5 个投喂点。动物在行为半径内随机游走，投喂车按序访问点位，遇半径减速、按车体矩形与动物圆实时判定并绕行。</p>
+    </header>
+
+    <section class="card readings">
+      <div class="readout">
+        <label>当前车速</label>
+        <div class="value"><span id="speedVal">0.0</span><em>km/h</em></div>
+        <div class="bar"><i id="speedBar"></i></div>
+      </div>
+      <div class="readout">
+        <label>最近安全隔离距离</label>
+        <div class="value"><span id="gapVal">—</span><em>m</em></div>
+        <div class="sub" id="gapSub">车体轮廓 ↔ 动物圆 净距</div>
+      </div>
+      <div class="readout">
+        <label>已到达点位序号</label>
+        <div class="value small"><span id="pointVal">0 / 5</span></div>
+        <div class="sub" id="targetSub">目标：1 号 鹿苑投喂点</div>
+      </div>
+      <div class="readout">
+        <label>仿真时刻</label>
+        <div class="value mono" id="clockVal">T+00:00.0</div>
+        <div class="sub" id="runSub">实际里程 <b id="odoVal">0.0</b> m · 绕行附加 <b id="extraVal">+0.0</b> m</div>
+      </div>
+    </section>
+
+    <section class="card controls">
+      <button id="btnPlay" class="btn primary">⏸ 暂停</button>
+      <button id="btnReset" class="btn">↺ 重置演示</button>
+      <div class="mul" id="mulGroup" role="group" aria-label="仿真倍速">
+        <button data-mul="1" class="active">1×</button>
+        <button data-mul="2">2×</button>
+        <button data-mul="4">4×</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="chkDebug" checked> 显示碰撞轮廓与实时测距线</label>
+      <label class="chk"><input type="checkbox" id="chkTrail" checked> 显示实际行驶轨迹（含绕行走线）</label>
+    </section>
+
+    <section class="card">
+      <h2>投喂点位 · 按顺序到达</h2>
+      <ol id="routeList" class="route-list"></ol>
+    </section>
+
+    <section class="card">
+      <h2>图例与地形</h2>
+      <div class="legend-grid">
+        <span><i class="sw sw-truck"></i>投喂车（矩形碰撞体）</span>
+        <span><i class="sw sw-animal"></i>动物（圆形碰撞体）</span>
+        <span><i class="sw sw-radius"></i>行为半径边界</span>
+        <span><i class="sw sw-route"></i>计划路线</span>
+        <span><i class="sw sw-trail"></i>实际轨迹</span>
+        <span><i class="sw sw-fence"></i>围栏 / 通道边界</span>
+        <span><i class="sw sw-high"></i>北侧台地 +1.8m</span>
+        <span><i class="sw sw-low"></i>南侧湿地 −0.6m</span>
+      </div>
+    </section>
+
+    <section class="card log-card">
+      <h2>事件日志</h2>
+      <div id="log" class="log"></div>
+    </section>
+  </aside>
+</div>
+
+<script src="vendor/pixi.min.js"></script>
+<script src="vendor/pixi-viewport.umd.js"></script>
+<script src="app.js" charset="utf-8"></script>
