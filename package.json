@@ -1,0 +1,25 @@
+{
+  "name": "guild-portal-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,shell,leaderboard,team,activities -c yellow,blue,green,magenta,cyan \"npm:dev -w @portal/server\" \"npm:dev -w @portal/shell\" \"npm:dev -w @portal/remote-leaderboard\" \"npm:dev -w @portal/remote-team\" \"npm:dev -w @portal/remote-activities\"",
+    "build": "npm run build -w @portal/shell && npm run build -w @portal/remote-leaderboard && npm run build -w @portal/remote-team && npm run build -w @portal/remote-activities",
+    "serve": "concurrently -k -n server,shell,leaderboard,team,activities -c yellow,blue,green,magenta,cyan \"npm:start -w @portal/server\" \"npm:preview -w @portal/shell\" \"npm:preview -w @portal/remote-leaderboard\" \"npm:preview -w @portal/remote-team\" \"npm:preview -w @portal/remote-activities\"",
+    "seed": "npm run seed -w @portal/server",
+    "test:e2e": "node scripts/e2e.mjs"
+  },
+  "devDependencies": {
+    "@module-federation/vite": "1.25.2",
+    "@vitejs/plugin-vue": "6.1.1",
+    "concurrently": "10.1.0",
+    "puppeteer-core": "^26.0.0",
+    "vite": "8.4.1",
+    "vue": "3.5.47",
+    "vue-router": "5.6.1"
+  }
+}

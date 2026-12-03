@@ -1,0 +1,129 @@
+/* 壳层基础样式：只作用于壳自身的类名（.sh-*），不使用裸标签选择器，
+   避免任何规则下沉到远程子系统。CSS 变量统一使用 --sh- 前缀。 */
+:root {
+  --sh-bg: #0f1420;
+  --sh-panel: #182032;
+  --sh-panel-2: #1f2a42;
+  --sh-border: #2a3756;
+  --sh-text: #e6ebf5;
+  --sh-text-dim: #8b97b0;
+  --sh-primary: #5b8cff;
+  --sh-primary-2: #7aa2ff;
+  --sh-success: #35c98f;
+  --sh-warning: #f0a94b;
+  --sh-danger: #f06a6a;
+  --sh-radius: 14px;
+  --sh-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.sh-app {
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 500px at 80% -10%, rgba(91, 140, 255, 0.18), transparent),
+    var(--sh-bg);
+  color: var(--sh-text);
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
+.sh-card {
+  background: var(--sh-panel);
+  border: 1px solid var(--sh-border);
+  border-radius: var(--sh-radius);
+}
+
+.sh-btn {
+  border: 1px solid var(--sh-border);
+  background: var(--sh-panel-2);
+  color: var(--sh-text);
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+.sh-btn:hover {
+  border-color: var(--sh-primary);
+  transform: translateY(-1px);
+}
+.sh-btn:active {
+  transform: translateY(0);
+}
+.sh-btn--primary {
+  background: linear-gradient(135deg, var(--sh-primary), #3f6fe0);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+.sh-btn--danger {
+  border-color: rgba(240, 106, 106, 0.5);
+  color: var(--sh-danger);
+}
+.sh-btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.sh-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--sh-panel-2);
+  border: 1px solid var(--sh-border);
+  border-radius: 10px;
+  color: var(--sh-text);
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+}
+.sh-input:focus {
+  border-color: var(--sh-primary);
+}
+
+.sh-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid var(--sh-border);
+  color: var(--sh-text-dim);
+}
+.sh-badge--on {
+  color: var(--sh-success);
+  border-color: rgba(53, 201, 143, 0.45);
+}
+.sh-badge--off {
+  color: var(--sh-danger);
+  border-color: rgba(240, 106, 106, 0.45);
+}
+
+.sh-toast-wrap {
+  position: fixed;
+  top: 76px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sh-toast {
+  min-width: 240px;
+  max-width: 380px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--sh-panel-2);
+  border: 1px solid var(--sh-border);
+  box-shadow: var(--sh-shadow);
+  font-size: 13px;
+  animation: sh-toast-in 0.2s ease;
+}
+.sh-toast--success { border-left: 4px solid var(--sh-success); }
+.sh-toast--error { border-left: 4px solid var(--sh-danger); }
+.sh-toast--info { border-left: 4px solid var(--sh-primary); }
+.sh-toast--warning { border-left: 4px solid var(--sh-warning); }
+
+@keyframes sh-toast-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}

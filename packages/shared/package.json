@@ -1,0 +1,13 @@
+{
+  "name": "@portal/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./src/store.js": "./src/store.js",
+    "./src/api-client.js": "./src/api-client.js",
+    "./package.json": "./package.json"
+  },
+  "main": "./src/index.js"
+}
