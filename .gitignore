@@ -16,3 +16,9 @@ node_modules/
 __pycache__/
 .venv/
 venv/
+dist/
+server/data/
+*.log
+.DS_Store
+
+.ui-check/

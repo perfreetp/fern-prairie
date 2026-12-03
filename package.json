@@ -1,0 +1,28 @@
+{
+  "name": "guild-raid-planner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "游戏公会团本场地排期台 — Vue3 + Pinia + Vue Router + 本地 SQLite 模拟接口",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "server": "node server/server.js",
+    "start": "node server/server.js",
+    "serve:all": "node scripts/dev-all.js",
+    "test:api": "node scripts/smoke-api.mjs",
+    "test:ui": "node scripts/ui-check.mjs",
+    "test:crossrow": "node scripts/verify-crossrow.mjs"
+  },
+  "dependencies": {
+    "pinia": "^2.3.1",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "puppeteer-core": "^26.0.0",
+    "vite": "^6.3.5"
+  }
+}
