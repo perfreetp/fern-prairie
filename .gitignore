@@ -1,3 +1,8 @@
+node_modules/
+dist/
+server/data/
+.verify/
+*.log
 .env
 .env.*
 !.env.example
@@ -12,7 +17,14 @@ secrets.*
 credentials*.json
 .npmrc
 .pypirc
-node_modules/
 __pycache__/
 .venv/
 venv/
+
+# SQLite 本地运行库（首次启动自动建库 + 种子，无需提交）
+server/data.sqlite
+server/data.sqlite-shm
+server/data.sqlite-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampFit · 露营装备搭配协作平台</title>
+  <script>
+    // 主题预置：在应用挂载前写入 data 属性，避免切换/刷新时闪烁
+    (function () {
+      try {
+        var t = JSON.parse(localStorage.getItem('campfit.theme') || '{}');
+        var mode = t.mode || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var brand = t.brand || 'ridge';
+        var root = document.documentElement;
+        root.setAttribute('data-mode', mode);
+        root.setAttribute('data-brand', brand);
+        if (mode === 'dark') root.classList.add('dark');
+      } catch (e) { /* 忽略损坏的本地缓存 */ }
+    })();
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

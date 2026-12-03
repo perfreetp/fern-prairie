@@ -1,0 +1,15 @@
+{
+  "name": "campfit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CampFit · 露营装备搭配协作平台（Vue3 + Element Plus / Node + SQLite）",
+  "scripts": {
+    "setup": "npm --prefix server install && npm --prefix web install",
+    "server": "npm --prefix server run dev",
+    "web": "npm --prefix web run dev",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm --prefix web run build",
+    "start": "npm run build && npm --prefix server start",
+    "smoke": "node scripts/smoke-api.mjs"
+  }
+}

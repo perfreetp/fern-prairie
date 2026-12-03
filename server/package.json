@@ -1,0 +1,16 @@
+{
+  "name": "campfit-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "露营装备搭配协作平台 - 模拟接口服务 (Express + node:sqlite)",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "seed": "node src/seed.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

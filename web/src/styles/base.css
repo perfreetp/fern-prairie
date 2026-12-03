@@ -1,0 +1,194 @@
+/* ============ 全局基础样式 & 三档断点布局 ============ */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  /* 主题切换过渡（仅颜色类属性，避免布局抖动） */
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+#app { min-height: 100vh; }
+
+a { color: var(--color-primary); text-decoration: none; }
+
+/* ---------- 应用骨架 ---------- */
+.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 0 var(--space-lg);
+  height: 56px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+
+.app-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.app-nav { display: flex; gap: var(--space-2xs); flex: 1; min-width: 0; overflow-x: auto; }
+.app-nav a {
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  font-weight: 500;
+}
+.app-nav a.router-link-active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.app-header-actions { display: flex; align-items: center; gap: var(--space-sm); margin-left: auto; }
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-lg);
+}
+
+/* ---------- 通用卡片 / 面板 ---------- */
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-md);
+}
+.panel + .panel { margin-top: var(--space-md); }
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-sm);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+/* ---------- 页面布局：搭配区（装备库 + 搭配单） ---------- */
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: var(--space-md);
+  align-items: start;
+}
+.workbench-side { position: sticky; top: calc(56px + var(--space-md)); }
+
+/* ---------- 统计条 ---------- */
+.stat-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.stat-chip {
+  flex: 1 1 120px;
+  min-width: 110px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+}
+.stat-chip .stat-label { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.stat-chip .stat-value { font-size: var(--font-size-lg); font-weight: 700; margin-top: 2px; }
+.stat-chip.is-over { border-color: var(--color-danger); background: var(--color-danger-soft); }
+.stat-chip.is-over .stat-value { color: var(--color-danger); }
+
+/* ---------- 超限行/项标记 ---------- */
+.row-over-weight td,
+.row-over-budget td { background: var(--color-danger-soft) !important; }
+.flag-tag { margin-left: var(--space-2xs); }
+
+/* ---------- 对比快照：可横向滑动 ---------- */
+.snapshot-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.snapshot-scroll table { min-width: 720px; }
+
+/* ---------- 装备卡片网格 ---------- */
+.equip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-sm);
+}
+.equip-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.equip-card:hover { border-color: var(--color-primary); box-shadow: var(--shadow-card); }
+.equip-card-head { display: flex; align-items: center; gap: var(--space-xs); }
+.equip-swatch {
+  width: 34px; height: 34px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 18px; flex: none;
+}
+.equip-name { font-weight: 600; line-height: 1.3; }
+.equip-meta { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.equip-tags { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+
+/* ---------- 占用提示 ---------- */
+.occupancy-tip { font-size: var(--font-size-sm); line-height: 1.6; }
+
+/* ---------- 工具类 ---------- */
+.flex { display: flex; align-items: center; }
+.gap-xs { gap: var(--space-xs); }
+.gap-sm { gap: var(--space-sm); }
+.wrap { flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--color-text-secondary); }
+.text-danger { color: var(--color-danger); }
+.text-warning { color: var(--color-warning); }
+.text-success { color: var(--color-success); }
+.mt-sm { margin-top: var(--space-sm); }
+.mt-md { margin-top: var(--space-md); }
+.mb-sm { margin-bottom: var(--space-sm); }
+.mono { font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   断点：平板 ≤1024px —— 搭配区单列、侧栏取消吸附、对比表横滑
+   ============================================================ */
+@media (max-width: 1024px) {
+  .workbench { grid-template-columns: 1fr; }
+  .workbench-side { position: static; }
+  .app-main { padding: var(--space-md); }
+  .app-header { padding: 0 var(--space-md); }
+}
+
+/* ============================================================
+   断点：手机 ≤768px —— 头部换行、统计条两列、表格横滑
+   ============================================================ */
+@media (max-width: 768px) {
+  .app-header { flex-wrap: wrap; height: auto; padding: var(--space-xs) var(--space-sm); row-gap: var(--space-xs); }
+  .app-header-actions { margin-left: 0; width: 100%; justify-content: flex-end; }
+  .app-main { padding: var(--space-sm); }
+  .panel { padding: var(--space-sm); }
+  .equip-grid { grid-template-columns: 1fr; }
+  .stat-chip { flex-basis: calc(50% - var(--space-sm)); }
+  .hide-mobile { display: none !important; }
+}

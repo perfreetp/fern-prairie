@@ -1,0 +1,138 @@
+/* ============================================================
+   CampFit 设计令牌 —— 颜色 / 圆角 / 间距全部走变量
+   维度一：明暗  [data-mode="light"|"dark"]
+   维度二：品牌  [data-brand="ridge"(山脊绿) | "ember"(岩橙)]
+   ============================================================ */
+
+:root {
+  /* ---- 间距阶梯 ---- */
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  /* ---- 圆角阶梯 ---- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* ---- 字体 ---- */
+  --font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-size-sm: 12px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+
+  /* ---- 断点（JS 侧读取用注释约定：tablet≤1024 mobile≤768） ---- */
+  --bp-tablet: 1024px;
+  --bp-mobile: 768px;
+
+  /* ---- 语义色（默认 light + ridge，下方按维度覆盖） ---- */
+  --color-bg: #f4f6f3;
+  --color-bg-soft: #ecefe9;
+  --color-surface: #ffffff;
+  --color-surface-2: #f7f9f6;
+  --color-border: #dde3da;
+  --color-text: #25302a;
+  --color-text-secondary: #6b7a6f;
+  --color-text-placeholder: #9aa89e;
+
+  --color-primary: #3f7d54;
+  --color-primary-hover: #529468;
+  --color-primary-active: #346847;
+  --color-primary-soft: rgba(63, 125, 84, 0.12);
+
+  --color-success: #3f9d63;
+  --color-warning: #d9930d;
+  --color-warning-soft: rgba(217, 147, 13, 0.14);
+  --color-danger: #c94f3d;
+  --color-danger-soft: rgba(201, 79, 61, 0.12);
+  --color-info: #5b7f9e;
+
+  --shadow-card: 0 1px 3px rgba(30, 45, 36, 0.08), 0 4px 14px rgba(30, 45, 36, 0.06);
+  --shadow-pop: 0 6px 24px rgba(30, 45, 36, 0.14);
+
+  /* ---- Element Plus 变量映射 ---- */
+  --el-color-primary: var(--color-primary);
+  --el-color-primary-light-3: var(--color-primary-hover);
+  --el-color-primary-light-5: var(--color-primary-hover);
+  --el-color-primary-light-7: var(--color-primary-soft);
+  --el-color-primary-light-8: var(--color-primary-soft);
+  --el-color-primary-light-9: var(--color-primary-soft);
+  --el-color-primary-dark-2: var(--color-primary-active);
+  --el-color-success: var(--color-success);
+  --el-color-warning: var(--color-warning);
+  --el-color-danger: var(--color-danger);
+  --el-color-error: var(--color-danger);
+  --el-color-info: var(--color-info);
+  --el-bg-color: var(--color-surface);
+  --el-bg-color-page: var(--color-bg);
+  --el-bg-color-overlay: var(--color-surface);
+  --el-text-color-primary: var(--color-text);
+  --el-text-color-regular: var(--color-text);
+  --el-text-color-secondary: var(--color-text-secondary);
+  --el-text-color-placeholder: var(--color-text-placeholder);
+  --el-border-color: var(--color-border);
+  --el-border-color-light: var(--color-border);
+  --el-border-color-lighter: var(--color-border);
+  --el-border-color-extra-light: var(--color-bg-soft);
+  --el-fill-color: var(--color-bg-soft);
+  --el-fill-color-light: var(--color-bg-soft);
+  --el-fill-color-lighter: var(--color-surface-2);
+  --el-fill-color-blank: var(--color-surface);
+  --el-border-radius-base: var(--radius-sm);
+  --el-border-radius-small: var(--radius-sm);
+  --el-border-radius-round: var(--radius-pill);
+  --el-font-family: var(--font-family);
+  --el-box-shadow: var(--shadow-card);
+  --el-box-shadow-light: var(--shadow-card);
+  --el-box-shadow-lighter: var(--shadow-card);
+  --el-box-shadow-dark: var(--shadow-pop);
+  --el-mask-color: rgba(20, 28, 23, 0.5);
+}
+
+/* ============ 品牌二：岩橙 ember ============ */
+:root[data-brand="ember"] {
+  --color-primary: #c2612c;
+  --color-primary-hover: #d07a45;
+  --color-primary-active: #a54f22;
+  --color-primary-soft: rgba(194, 97, 44, 0.13);
+}
+
+/* ============ 暗色模式 ============ */
+:root[data-mode="dark"] {
+  --color-bg: #161b18;
+  --color-bg-soft: #1d2420;
+  --color-surface: #212823;
+  --color-surface-2: #28302a;
+  --color-border: #39443c;
+  --color-text: #e6ece7;
+  --color-text-secondary: #9aa89e;
+  --color-text-placeholder: #67756b;
+
+  --color-primary: #6fae85;
+  --color-primary-hover: #82bd97;
+  --color-primary-active: #5c9873;
+  --color-primary-soft: rgba(111, 174, 133, 0.16);
+
+  --color-success: #63b983;
+  --color-warning: #e0a83c;
+  --color-warning-soft: rgba(224, 168, 60, 0.16);
+  --color-danger: #d9735f;
+  --color-danger-soft: rgba(217, 115, 95, 0.16);
+  --color-info: #7f9db8;
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.28);
+  --shadow-pop: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-mode="dark"][data-brand="ember"] {
+  --color-primary: #d98a58;
+  --color-primary-hover: #e39c6f;
+  --color-primary-active: #c2764a;
+  --color-primary-soft: rgba(217, 138, 88, 0.17);
+}
